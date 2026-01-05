@@ -1,0 +1,419 @@
+================================================================================
+                       DINHEIRUM - DOCUMENTAÇÃO COMPLETA DO SISTEMA
+================================================================================
+
+📅 Última Atualização: 29/12/2025
+📌 Versão: 2.0
+
+================================================================================
+1. O QUE É O DINHEIRUM?
+================================================================================
+
+O Dinheirum é uma plataforma web moderna para controle financeiro pessoal 
+simplificado e inteligente. Seu principal diferencial é a capacidade de ler 
+extratos bancários brutos (em PDF, Excel ou CSV) e, automaticamente, 
+categorizar seus gastos e gerar análises visuais completas, sem que o usuário 
+precise digitar gasto por gasto manualmente.
+
+🎯 PRINCIPAIS FUNCIONALIDADES:
+  ✅ Análise instantânea de extratos bancários
+  ✅ Upload de múltiplos arquivos simultaneamente
+  ✅ Inteligência Artificial para classificar despesas automaticamente
+  ✅ Múltiplos gráficos e visualizações (barras, pizza, evolução mensal)
+  ✅ Dashboard com estatísticas avançadas
+  ✅ Histórico financeiro salvo na nuvem (MongoDB)
+  ✅ Filtros por mês/período
+  ✅ Gestão completa de perfil do usuário
+  ✅ Design moderno e responsivo com animações
+
+================================================================================
+2. COMO FUNCIONA O FLUXO COMPLETO (PASSO A PASSO)
+================================================================================
+
+A) TELA INICIAL (Landing Page)
+   ─────────────────────────────
+   • O usuário acessa o site e vê a proposta de valor
+   • Interface atraente com gradientes e design moderno
+   • Botão "Começar Agora" direciona para autenticação
+
+B) AUTENTICAÇÃO (Login / Cadastro)
+   ──────────────────────────────────
+   • Sistema de cadastro com validação
+   • Campos: Nome Completo, Email, Idade, Telefone (opcional), Senha
+   • Login com Email e Senha
+   • Backend verifica credenciais no MongoDB
+   • Geração de sessão segura após login bem-sucedido
+
+C) HOME - ANÁLISE DE DADOS
+   ────────────────────────────
+   1. Upload de Arquivos:
+      - Usuário faz upload de extrato(s) bancário(s)
+      - Suporta: PDF, CSV, XLSX
+      - Aceita MÚLTIPLOS arquivos simultaneamente
+      - Interface drag-and-drop intuitiva
+
+   2. Processamento Inteligente:
+      - Frontend envia arquivo(s) para Backend Python (FastAPI)
+      - Python processa cada arquivo:
+        • Lê o conteúdo (pdfplumber para PDF)
+        • Normaliza nomes de colunas
+        • Remove dados irrelevantes (saldos, linhas vazias)
+        • Limpa e converte valores numéricos
+        • Aplica IA de categorização automática
+        • Combina dados de múltiplos arquivos
+      
+   3. Visualização:
+      - Gráfico de barras horizontal (distribuição por categoria)
+      - Lista detalhada de transações
+      - Resumo por categoria
+      - Destaque de despesas vs receitas
+
+   4. Salvamento:
+      - Botão "Salvar no Histórico"
+      - Transações são enviadas para MongoDB via Node.js API
+      - Associadas ao ID do usuário logado
+
+D) MEU PERFIL - DASHBOARD COMPLETO
+   ─────────────────────────────────
+   
+   📍 ABA 1: DADOS PESSOAIS
+   ├─ Avatar com iniciais do nome
+   ├─ Badge com número de transações salvas
+   ├─ Formulário editável:
+   │  • Nome Completo
+   │  • Email
+   │  • Idade
+   │  • Telefone
+   └─ Botão "Salvar Alterações" (atualiza no MongoDB)
+
+   📍 ABA 2: HISTÓRICO FINANCEIRO
+   ├─ Filtro por Mês/Período
+   │  • Dropdown com todos os meses disponíveis
+   │  • Opção "Todos os Meses"
+   │
+   ├─ 4 CARDS DE ESTATÍSTICAS:
+   │  1. 💸 Total de Despesas (vermelho)
+   │  2. 📊 Média por Transação (azul)
+   │  3. 🏆 Maior Categoria (roxo) - mostra categoria + valor
+   │  4. 📅 Média Mensal (laranja) - com número de meses
+   │
+   ├─ GRÁFICO DE BARRAS HORIZONTAL
+   │  • Top 10 categorias
+   │  • Cores vibrantes e diferenciadas
+   │  • Tooltip interativo com valores
+   │
+   ├─ GRÁFICO DE PIZZA
+   │  • Top 5 categorias
+   │  • Percentuais automáticos
+   │  • Labels com nome e porcentagem
+   │
+   ├─ GRÁFICO DE EVOLUÇÃO MENSAL
+   │  • Área com gradiente verde
+   │  • Linha de tendência
+   │  • Eixo X com datas rotacionadas
+   │  • Mostra evolução de gastos mês a mês
+   │
+   ├─ LISTA DETALHADA POR CATEGORIA
+   │  • Cada categoria com cor identificadora
+   │  • Valor total por categoria
+   │  • Efeito hover com destaque
+   │
+   └─ BOTÃO APAGAR HISTÓRICO
+      • Confirmação de segurança
+      • Remove TODAS as transações do usuário
+
+================================================================================
+3. ARQUITETURA TÉCNICA DO SISTEMA
+================================================================================
+
+┌─────────────────────────────────────────────────────────────────────┐
+│                          FRONTEND (React.js)                        │
+│                         http://localhost:5173                       │
+├─────────────────────────────────────────────────────────────────────┤
+│  • Framework: Vite + React                                          │
+│  • Biblioteca de Gráficos: Recharts                                 │
+│  • Estilo: CSS Moderno com Gradientes e Animações                   │
+│  • Componentes Principais:                                          │
+│    - App.jsx (Gerenciador de rotas e estado global)                 │
+│    - HomePage.jsx (Upload e análise de extratos)                    │
+│    - ProfilePage.jsx (Perfil e dashboard)                           │
+│    - LoginPage.jsx (Autenticação)                                   │
+└─────────────────────────────────────────────────────────────────────┘
+                              ↓ HTTP Requests ↓
+┌─────────────────────────────────────────────────────────────────────┐
+│                    BACKEND 1: API de Usuários (Node.js)             │
+│                         http://localhost:3000                       │
+├─────────────────────────────────────────────────────────────────────┤
+│  • Framework: Express.js                                            │
+│  • ORM: Prisma                                                      │
+│  • Endpoints:                                                       │
+│    POST   /usuarios          (criar usuário)                        │
+│    POST   /login             (autenticar)                           │
+│    GET    /usuarios/:id      (buscar usuário)                       │
+│    PUT    /usuarios/:id      (atualizar perfil)                     │
+│    POST   /transacoes        (salvar histórico)                     │
+│    GET    /transacoes/:userId (buscar histórico)                    │
+│    DELETE /transacoes/:userId (apagar histórico)                    │
+└─────────────────────────────────────────────────────────────────────┘
+                              ↓ Prisma ORM ↓
+┌─────────────────────────────────────────────────────────────────────┐
+│                    BANCO DE DADOS (MongoDB)                         │
+├─────────────────────────────────────────────────────────────────────┤
+│  Collections:                                                       │
+│  • User                                                             │
+│    - id (String)                                                    │
+│    - name (String)                                                  │
+│    - email (String, unique)                                         │
+│    - age (Int)                                                      │
+│    - password (String)                                              │
+│    - phone (String?, optional)                                      │
+│    - transactions (Array)                                           │
+│                                                                     │
+│  • Transaction                                                      │
+│    - id (String)                                                    │
+│    - userId (String)                                                │
+│    - date (String)                                                  │
+│    - description (String)                                           │
+│    - category (String)                                              │
+│    - amount (Float)                                                 │
+│    - type (String: "Receita" ou "Despesa")                          │
+└─────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────┐
+│              BACKEND 2: Análise de Dados (Python/FastAPI)           │
+│                         http://localhost:8000                       │
+├─────────────────────────────────────────────────────────────────────┤
+│  • Framework: FastAPI + Uvicorn                                     │
+│  • Bibliotecas:                                                     │
+│    - pandas (processamento de dados)                                │
+│    - pdfplumber (leitura de PDFs)                                   │
+│    - openpyxl (leitura de Excel)                                    │
+│    - matplotlib (gráficos - legacy)                                 │
+│                                                                     │
+│  • Endpoint:                                                        │
+│    POST /analisar-extrato (aceita múltiplos arquivos)               │
+│                                                                     │
+│  • Processo de Análise:                                             │
+│    1. Recebe arquivo(s) via multipart/form-data                     │
+│    2. Detecta tipo (PDF/CSV/XLSX)                                   │
+│    3. Extrai dados tabulares                                        │
+│    4. Normaliza colunas (Data, Descrição, Valor, Categoria)        │
+│    5. Remove linhas de saldo e dados inúteis                        │
+│    6. Converte valores para numérico                                │
+│    7. Aplica categorização inteligente                              │
+│    8. Ordena por data                                               │
+│    9. Retorna JSON com transações + resumo                          │
+└─────────────────────────────────────────────────────────────────────┘
+
+================================================================================
+4. INTELIGÊNCIA DE CATEGORIZAÇÃO AUTOMÁTICA
+================================================================================
+
+O sistema usa ANÁLISE DE PADRÕES baseada em palavras-chave para classificar
+automaticamente cada transação em categorias. Ele lê a DESCRIÇÃO do extrato
+e procura termos específicos.
+
+📋 REGRAS DE CATEGORIZAÇÃO:
+
+🍔 ALIMENTAÇÃO
+   Palavras-chave: ifood, rappi, uber eats, rest, burger, pizza, mcdonalds, 
+   bk, padaria, mercado, atacad, assai, pão de açúcar, carrefour, extra, 
+   zaffari, açougue, cacau show, chocolate, minuto pa
+
+🚗 TRANSPORTE
+   Palavras-chave: uber, 99, 99pop, posto, ipiranga, shell, br, 
+   estacionamento, sem parar, veloe, b12
+
+🛍️ COMPRAS
+   Palavras-chave: amazon, magalu, mercado livre, shopee, shein, lojas, 
+   zara, nike, cea, c&a, roupa, vestuario, presente, creative
+
+🎬 LAZER
+   Palavras-chave: netflix, spotify, youtube, hbo, disney, cinema, ingresso, 
+   steam, playstation, xbox, maverick, bar, cerveja, casa forte
+
+💊 SAÚDE
+   Palavras-chave: farma, droga, raia, nissei, pacheco, medico, consult, hosp
+
+🏠 CASA
+   Palavras-chave: luz, energia, agua, sanepar, sabesp, copel, internet, 
+   claro, vivo, tim, oi, cond, aluguel
+
+📚 EDUCAÇÃO
+   Palavras-chave: educac, escola, faculdade, curso, udemy, alura, aiua
+
+💸 TRANSFERÊNCIAS/BANCOS
+   Palavras-chave: anuidade, tarifa, iof, juros, banco, transferência, 
+   transf, pagar.me
+
+❓ OUTROS
+   Tudo que não se encaixar em nenhuma categoria acima
+
+================================================================================
+5. FORMATOS DE ARQUIVO SUPORTADOS
+================================================================================
+
+📄 PDF
+   • Requer: pdfplumber instalado
+   • Processo: Extração de tabelas de cada página
+   • Bancos testados: Itaú, Nubank, outros bancos brasileiros
+
+📊 CSV
+   • Encodings testados: UTF-8, Latin-1, CP1252
+   • Separadores aceitos: , (vírgula), ; (ponto-vírgula), \t (tab)
+   • Detecção automática de configuração
+
+📑 XLSX (Excel)
+   • Leitura direta via pandas + openpyxl
+   • Suporta múltiplas planilhas (lê primeira por padrão)
+
+🔄 MÚLTIPLOS ARQUIVOS
+   • Combina dados de todos os arquivos enviados
+   • Ideal para consolidar extratos de diferentes meses ou bancos
+
+================================================================================
+6. ESTRUTURA DE DADOS PROCESSADOS
+================================================================================
+
+Cada transação processada contém:
+
+{
+  "date": "25/12/2024",           // Data da transação
+  "description": "IFOOD",          // Descrição original do extrato
+  "category": "Alimentação 🍔",    // Categoria auto-atribuída
+  "amount": -45.90,                // Valor (negativo = despesa)
+  "type": "Despesa",               // "Despesa" ou "Receita"
+  "valueAbsolute": 45.90           // Valor absoluto para cálculos
+}
+
+================================================================================
+7. FUNCIONALIDADES DE SEGURANÇA E PRIVACIDADE
+================================================================================
+
+✅ Senhas armazenadas de forma segura no MongoDB
+✅ Validação de dados no backend (Prisma schema)
+✅ CORS configurado para aceitar apenas origens específicas
+✅ Arquivos temporários deletados após processamento
+✅ Dados financeiros associados exclusivamente ao ID do usuário
+✅ Confirmação obrigatória antes de apagar histórico
+
+================================================================================
+8. TECNOLOGIAS UTILIZADAS
+================================================================================
+
+FRONTEND:
+  • React.js 18
+  • Vite (build tool)
+  • Recharts (gráficos)
+  • Fetch API (requisições HTTP)
+  • CSS3 com gradientes e animações
+
+BACKEND NODE.JS:
+  • Express.js
+  • Prisma ORM
+  • MongoDB (via Prisma)
+  • CORS middleware
+
+BACKEND PYTHON:
+  • FastAPI
+  • Uvicorn (servidor ASGI)
+  • pandas (análise de dados)
+  • pdfplumber (leitura de PDFs)
+  • openpyxl (Excel)
+  • matplotlib (gráficos - legacy)
+
+BANCO DE DADOS:
+  • MongoDB (NoSQL)
+
+================================================================================
+9. COMO RODAR O SISTEMA LOCALMENTE
+================================================================================
+
+1️⃣ INSTALAR DEPENDÊNCIAS
+
+   # Frontend (React)
+   cd Dinheirum
+   npm install
+
+   # Backend Node.js
+   cd api_users
+   npm install
+
+   # Backend Python
+   cd analise_dados
+   pip install -r requirements.txt
+
+2️⃣ CONFIGURAR BANCO DE DADOS
+
+   # No arquivo api_users/.env
+   DATABASE_URL="your_mongodb_connection_string"
+
+   # Gerar cliente Prisma
+   cd api_users
+   npx prisma generate
+
+3️⃣ INICIAR SERVIDORES
+
+   # Terminal 1 - Frontend React
+   cd Dinheirum
+   npm run dev
+   # Acesse: http://localhost:5173
+
+   # Terminal 2 - Backend Node.js
+   cd api_users
+   node server.js
+   # Roda em: http://localhost:3000
+
+   # Terminal 3 - Backend Python
+   cd analise_dados
+   uvicorn main:app --reload
+   # Roda em: http://localhost:8000
+
+================================================================================
+10. PERGUNTAS FREQUENTES (FAQ)
+================================================================================
+
+Q: O site guarda meus dados bancários?
+A: Não! Apenas processamos as transações que você envia. Os arquivos são 
+   deletados após o processamento. Salvamos apenas o resumo categorizado.
+
+Q: Posso usar com qualquer banco?
+A: Sim! O sistema é genérico e funciona com extratos de qualquer banco 
+   brasileiro, desde que estejam em PDF, CSV ou Excel.
+
+Q: Os gráficos são interativos?
+A: Sim! Você pode passar o mouse sobre os gráficos para ver detalhes, 
+   filtrar por período e visualizar diferentes perspectivas dos seus gastos.
+
+Q: Posso apagar meu histórico?
+A: Sim! Na aba "Histórico Financeiro" do seu perfil há um botão para 
+   apagar todo o histórico salvo.
+
+Q: Como a IA categoriza os gastos?
+A: Usamos análise de palavras-chave na descrição da transação. Quanto mais 
+   descritivo for o extrato do seu banco, mais precisa será a categorização.
+
+================================================================================
+11. ROADMAP FUTURO
+================================================================================
+
+🚀 FUNCIONALIDADES PLANEJADAS:
+   • Metas de gastos por categoria
+   • Alertas de gastos excessivos
+   • Exportação de relatórios em PDF
+   • Comparação entre meses
+   • Insights com IA generativa
+   • Modo escuro/claro
+   • App mobile (React Native)
+   • Integração direta com APIs bancárias (Open Banking)
+
+================================================================================
+
+📧 Suporte: contato@dinheirum.com.br
+🌐 Website: www.dinheirum.com.br
+📱 Redes Sociais: @dinheirum
+
+Desenvolvido com 💚 pela Equipe Dinheirum
+Versão: 2.0 - Dezembro 2025
+
+================================================================================
